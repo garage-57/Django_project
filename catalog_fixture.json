@@ -1,0 +1,65 @@
+[
+{
+    "model": "catalog.product",
+    "pk": 1,
+    "fields": {
+        "name": "iPhone 15",
+        "description": "Смартфон Apple 128GB",
+        "image": "",
+        "category": 1,
+        "price": "74999.00",
+        "created_at": "2026-12-15T17:11:14.021Z",
+        "updated_at": "2026-12-15T17:19:37.440Z"
+    }
+},
+{
+    "model": "catalog.product",
+    "pk": 2,
+    "fields": {
+        "name": "Samsung Galaxy S24",
+        "description": "Смартфон Samsung 256GB",
+        "image": "",
+        "category": 1,
+        "price": "69999.00",
+        "created_at": "2026-12-15T17:12:19.877Z",
+        "updated_at": "2026-12-15T17:12:19.877Z"
+    }
+},
+{
+    "model": "catalog.product",
+    "pk": 3,
+    "fields": {
+        "name": "MacBook Air M3",
+        "description": "Ноутбук Apple 13\"",
+        "image": "",
+        "category": 2,
+        "price": "129999.00",
+        "created_at": "2026-12-15T17:13:02.444Z",
+        "updated_at": "2026-12-15T17:13:02.444Z"
+    }
+},
+{
+    "model": "catalog.category",
+    "pk": 1,
+    "fields": {
+        "name": "Смартфоны",
+        "description": "Мобильные телефоны"
+    }
+},
+{
+    "model": "catalog.category",
+    "pk": 2,
+    "fields": {
+        "name": "Ноутбуки",
+        "description": "Портативные компьютеры"
+    }
+},
+{
+    "model": "catalog.category",
+    "pk": 3,
+    "fields": {
+        "name": "Аксессуары",
+        "description": "Чехлы, кабели, зарядки"
+    }
+}
+]
