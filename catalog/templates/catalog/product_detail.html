@@ -1,0 +1,41 @@
+{% extends 'catalog/home.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="product-detail text-center">
+    <div class="product-detail-image">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <img src="https://via.placeholder.com/500x400?text=Нет+фото" alt="Нет изображения">
+        {% endif %}
+    </div>
+
+    <div class="product-detail-info">
+        <span class="product-category">{{ product.category.name }}</span>
+        <h1 class="product-detail-name">{{ product.name }}</h1>
+
+        <p class="product-detail-description">{{ product.description }}</p>
+
+        <div class="product-detail-meta">
+            <p><strong>Категория:</strong> {{ product.category.name }}</p>
+            <p><strong>Дата создания:</strong> {{ product.created_at|date:"d.m.Y H:i" }}</p>
+            <p><strong>Дата последнего изменения:</strong> {{ product.updated_at|date:"d.m.Y H:i" }}</p>
+        </div>
+
+        <div class="product-detail-footer">
+            <div class="product-price">{{ product.price|floatformat:0 }} <small>₽</small></div>
+            <button class="product-btn" onclick="addToCart({{ product.id }})">В корзину</button>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'catalog:product_list' %}" class="back-link">← Назад к каталогу</a>
+
+<script>
+    function addToCart(id) {
+        alert('Товар «{{ product.name }}» добавлен в корзину');
+    }
+</script>
+{% endblock %}

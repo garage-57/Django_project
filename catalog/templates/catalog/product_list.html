@@ -1,0 +1,48 @@
+{% extends 'catalog/home.html' %}
+{% block title %}Каталог товаров{% endblock %}
+{% block content %}
+<div class="catalog">
+    <div class="catalog-header">
+        <h1 class="display-5 catalog-title text-center">Каталог товаров</h1>
+    </div>
+
+    <div class="products-grid">
+        {% for product in products %}
+            <article class="product-card mt-5">
+                <a href="{% url 'catalog:product_detail' product.pk %}" class="product-card-link">
+                    <div class="product-image height: 200px">
+                        <span class="product-category">{{ product.category.name }}</span>
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <img src="https://via.placeholder.com/400x300?text=Нет+фото" alt="Нет изображения">
+                        {% endif %}
+                    </div>
+
+                    <div class="product-body">
+                        <h4 class="product-name">{{ product.name }}</h4>
+                        <p class="product-description">{{ product.description|truncatechars:100 }}</p>
+                    </div>
+                </a>
+
+                <div class="product-body">
+                    <div class="product-footer">
+                        <div class="product-price">
+                            {{ product.price|floatformat:0 }} <small>₽</small>
+                        </div>
+                        <button class="product-btn" onclick="addToCart({{ product.id }})">В корзину</button>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">Товаров пока нет.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function addToCart(id) {
+        alert('Товар добавлен в корзину (id=' + id + ')');
+    }
+</script>
+{% endblock %}
