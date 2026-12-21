@@ -89,7 +89,7 @@ USE_I18N = True
 USE_TZ = True
 
 
-STATIC_URL = 'config/static/'
+STATIC_URL = '/config/static/'
 STATICFILES_DIRS = [BASE_DIR, 'static']
 
 MEDIA_URL = '/media/'
