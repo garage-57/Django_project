@@ -1,6 +1,7 @@
 from django.shortcuts import render,get_object_or_404
 from django.http import HttpResponse
-from .models import Product,Category
+from .models import Product, Category
+from django.views.generic import ListView, DetailView, TemplateView
 
 def home(request):
     return render(request, 'catalog/home.html')
@@ -15,25 +16,27 @@ def contacts(request):
 def home_item(request, item_id):
     return render(request, 'home.item.html', {'item_id': item_id})
 
+class ProductListView(ListView):
+    """Главная страница — список товаров."""
+    model = Product
+    template_name = 'catalog/product_list.html'
+    context_object_name = 'products'
 
-def product_list(request):
-    products = Product.objects.select_related('category').all()
-    categories = Category.objects.all()
-    return render(request, 'catalog/product_list.html', {
-        'products': products,
-        'categories': categories,
-    })
+    def get_queryset(self):
+        return Product.objects.select_related('category').all()
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['categories'] = Category.objects.all()
+        context['total_products'] = Product.objects.count()
+        return context
 
-def product_detail(request, pk):
-    product = get_object_or_404(
-        Product.objects.select_related('category'),
-        pk=pk,
-    )
-    return render(request, 'catalog/product_detail.html', {
-        'product': product,
-    })
+class ProductDetailView(DetailView):
+    """Страница с подробной информацией о товаре."""
+    model = Product
+    template_name = 'catalog/product_detail.html'
+    context_object_name = 'product'
 
-
-
+    def get_queryset(self):
+        return Product.objects.select_related('category')
 

@@ -1,0 +1,28 @@
+{% extends 'catalog/home.html' %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<div class="product-detail">
+    <div class="product-detail-image">
+        {% if post.preview %}
+            <img src="{{ post.preview.url }}" alt="{{ post.title }}">
+        {% else %}
+            <img src="https://via.placeholder.com/500x400?text=Нет+фото" alt="Нет изображения">
+        {% endif %}
+    </div>
+    <div class="product-detail-info">
+        <h1 class="product-detail-name">{{ post.title }}</h1>
+        <p class="product-detail-description">{{ post.content|linebreaks }}</p>
+
+        <div class="product-detail-meta">
+            <p><strong>Опубликовано:</strong> {{ post.created_at|date:"d.m.Y H:i" }}</p>
+            <p><strong>Просмотров:</strong> {{ post.views_count }}</p>
+            <p><strong>Статус:</strong> {{ post.is_published|yesno:"Опубликовано,Черновик" }}</p>
+        </div>
+        <div class="product-detail-footer">
+            <a href="{% url 'blog:post_update' post.pk %}" class="product-btn">Редактировать</a>
+            <a href="{% url 'blog:post_delete' post.pk %}" class="product-btn btn-danger">Удалить</a>
+        </div>
+    </div>
+</div>
+<a href="{% url 'blog:post_list' %}" class="back-link">← Назад к блогу</a>
+{% endblock %}
