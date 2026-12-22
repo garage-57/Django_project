@@ -1,0 +1,35 @@
+{% extends 'catalog/home.html' %}
+{% block title %}
+    {% if object %}Редактирование товара{% else %}Новый товар{% endif %}
+{% endblock %}
+{% block content %}
+<div class="form-container">
+    <h1>{% if object %}Редактировать товар{% else %}Добавить товар{% endif %}</h1>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="form-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="form-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="form-error">{{ field.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="product-btn">
+                {% if object %}Сохранить{% else %}Создать{% endif %}
+            </button>
+            <a href="{% url 'catalog:product_list' %}" class="back-link">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
