@@ -8,14 +8,14 @@
 
     <div class="products-grid">
         {% for product in products %}
-            <article class="product-card mt-5">
+            <article class="product-card mt-5 ">
                 <a href="{% url 'catalog:product_detail' product.pk %}" class="product-card-link">
                     <div class="product-image height: 200px">
                         <span class="product-category">{{ product.category.name }}</span>
                         {% if product.image %}
                             <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
                         {% else %}
-                            <img src="https://via.placeholder.com/400x300?text=Нет+фото" alt="Нет изображения">
+                            <img src="https://via.placeholder.com/150x150?text=Нет+фото" alt="Нет изображения">
                         {% endif %}
                     </div>
 

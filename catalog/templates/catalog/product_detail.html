@@ -8,7 +8,7 @@
         {% if product.image %}
             <img src="{{ product.image.url }}" alt="{{ product.name }}">
         {% else %}
-            <img src="https://via.placeholder.com/500x400?text=Нет+фото" alt="Нет изображения">
+            <img src="https://via.placeholder.com/150x150?text=Нет+фото" alt="Нет изображения">
         {% endif %}
     </div>
 
@@ -26,7 +26,10 @@
 
         <div class="product-detail-footer">
             <div class="product-price">{{ product.price|floatformat:0 }} <small>₽</small></div>
-            <button class="product-btn" onclick="addToCart({{ product.id }})">В корзину</button>
+            <div class="product-actions">
+        <a href="{% url 'catalog:product_update' product.pk %}" class="product-btn">Редактировать</a>
+        <a href="{% url 'catalog:product_delete' product.pk %}" class="product-btn btn-danger">Удалить</a>
+    </div>
         </div>
     </div>
 </div>

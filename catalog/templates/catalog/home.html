@@ -15,6 +15,24 @@
         <a class="p-2 btn btn-outline-primary" href="/">Каталог</a>
         <a class="p-2 btn btn-outline-primary" href="/contacts/">Контакты</a>
         <a class="p-2 btn btn-outline-primary" href="product/create/">Добавить товар</a>
+
+        <ul> {% if user.is_authenticated %}
+                    <li class="p-2 btn btn-outline-primary">
+	                    <form method="post" action="{% url 'users:logout' %}" style="display: inline;">
+	                        {% csrf_token %}
+	                        <button type="submit" class="btn btn-link nav-link">Выйти
+	                        </button>
+	                    </form>
+	                </li>
+                {% else %}
+                    <li class="p-2 btn btn-outline-primary">
+                        <a class="nav-link" href="{% url 'users:login' %}">Войти</a>
+                    </li>
+                    <li class="p-2 btn btn-outline-primary">
+                        <a class="nav-link" href="{% url 'users:register' %}">Регистрация</a>
+                    </li>
+                {% endif %}
+            </ul>
     </nav>
 </div>
 
