@@ -13,7 +13,7 @@ class ProductForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         for field_name, field in self.fields.items():
-            css_class = 'form-input'
+            css_class = 'form-min'
 
             if isinstance(field.widget, (forms.CheckboxInput, forms.RadioSelect)):
                 css_class = 'form-check'
@@ -23,14 +23,14 @@ class ProductForm(forms.ModelForm):
 
             field.widget.attrs.setdefault('autocomplete', 'off')
 
-        self.fields['name'].widget.attrs.update({
+        self.fields['name'].widget.attrs.update({'class': 'form-control',
             'placeholder': 'Например, iPhone 15',
         })
-        self.fields['description'].widget.attrs.update({
+        self.fields['description'].widget.attrs.update({'class': 'form-control',
             'placeholder': 'Подробное описание товара',
             'rows': 5,
         })
-        self.fields['price'].widget.attrs.update({
+        self.fields['price'].widget.attrs.update({'class': 'form-control',
             'placeholder': '0.00',
             'step': '0.01',
             'min': '0',
