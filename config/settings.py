@@ -1,4 +1,6 @@
 import os
+
+from django.conf.global_settings import LOGIN_REDIRECT_URL
 from django.utils.timezone import override
 from dotenv import load_dotenv
 from pathlib import Path
@@ -24,7 +26,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'catalog', 'blog']
+    'catalog', 'blog', 'users',]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -100,3 +102,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+AUTH_USER_MODEL = 'users.CustomUser'
+
+LOGIN_REDIRECT_URL = "catalog:product_list"
+LOGIN_URL = "users:login"
+

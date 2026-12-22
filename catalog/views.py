@@ -7,6 +7,7 @@ from django.views.generic import (
 
 from .form import ProductForm
 from .models import Product, Category
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 
 def home(request):
@@ -44,14 +45,14 @@ class ProductDetailView(DetailView):
         return Product.objects.select_related('category')
 
 
-class ProductCreateView(CreateView):
+class ProductCreateView(LoginRequiredMixin,CreateView):
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('catalog:product_list')
 
 
-class ProductUpdateView(UpdateView):
+class ProductUpdateView(LoginRequiredMixin,UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
