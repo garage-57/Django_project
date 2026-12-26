@@ -7,8 +7,12 @@ from django.views.generic import (
 
 from .form import ProductForm
 from .models import Product, Category
-from django.contrib.auth.mixins import LoginRequiredMixin
-
+from django.shortcuts import redirect, get_object_or_404
+from django.views import View
+from django.urls import reverse
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from .models import Product
+from catalog.mixins import OwnerRequiredMixin, OwnerOrModeratorMixin
 
 def home(request):
     return render(request, 'catalog/home.html')
@@ -27,9 +31,12 @@ class ProductListView(ListView):
     paginate_by = 9
 
     def get_queryset(self):
-        return Product.objects.select_related('category').all()
+        qs = Product.objects.select_related('category')
+        if self.request.user.has_perm('catalog.can_unpublish_product'):
+            return qs
+        return qs.filter(is_published=True)
 
-    def get_context_data(self, **kwargs):
+def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['categories'] = Category.objects.all()
         context['total_products'] = Product.objects.count()
@@ -51,8 +58,11 @@ class ProductCreateView(LoginRequiredMixin,CreateView):
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('catalog:product_list')
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
-class ProductUpdateView(LoginRequiredMixin,UpdateView):
+class ProductUpdateView(OwnerRequiredMixin,LoginRequiredMixin,UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
@@ -61,8 +71,26 @@ class ProductUpdateView(LoginRequiredMixin,UpdateView):
         return reverse('catalog:product_detail', kwargs={'pk': self.object.pk})
 
 
-class ProductDeleteView(DeleteView):
+class ProductDeleteView(OwnerOrModeratorMixin,LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Product
     template_name = 'catalog/product_confirm_delete.html'
     success_url = reverse_lazy('catalog:product_list')
+    permission_required = 'catalog.delete_product'
+    raise_exception = True
+
+
+class ProductUnpublishView(LoginRequiredMixin, PermissionRequiredMixin, View):
+    permission_required = 'catalog.can_unpublish_product'
+    raise_exception = True
+
+    def post(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
+        product.is_published = False
+        product.save(update_fields=['is_published'])
+        return redirect('catalog:product_detail', pk=product.pk)
+
+
+
+
+
 

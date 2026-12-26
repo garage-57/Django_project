@@ -99,11 +99,11 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+        'BACKEND': 'django.core.mail.backends.console.EmailBackend',}}
+
 AUTH_USER_MODEL = 'users.CustomUser'
 
 LOGIN_REDIRECT_URL = "catalog:product_list"
 LOGIN_URL = "users:login"
+
 

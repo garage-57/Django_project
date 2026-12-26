@@ -42,3 +42,40 @@
     }
 </script>
 {% endblock %}
+
+{% if user.is_authenticated %}
+    <div class="product-actions">
+        {% if perms.catalog.can_unpublish_product and product.is_published %}
+            <form method="post" action="{% url 'catalog:product_unpublish' product.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="product-btn btn-warning">Снять с публикации</button>
+            </form>
+        {% endif %}
+
+        {% if perms.catalog.delete_product %}
+            <a href="{% url 'catalog:product_delete' product.pk %}" class="product-btn btn-danger">Удалить</a>
+        {% endif %}
+
+        <a href="{% url 'catalog:product_update' product.pk %}" class="product-btn">Редактировать</a>
+    </div>
+{% endif %}
+
+<div class="product-actions">
+    {# Редактировать — только владелец #}
+    {% if user.is_authenticated and product.owner == user %}
+        <a href="{% url 'catalog:product_update' product.pk %}" class="product-btn">Редактировать</a>
+    {% endif %}
+
+    {# Удалить — владелец ИЛИ модератор (право delete_product) #}
+    {% if user.is_authenticated and product.owner == user or perms.catalog.delete_product %}
+        <a href="{% url 'catalog:product_delete' product.pk %}" class="product-btn btn-danger">Удалить</a>
+    {% endif %}
+
+    {# Снять с публикации — только модератор #}
+    {% if perms.catalog.can_unpublish_product and product.is_published %}
+        <form method="post" action="{% url 'catalog:product_unpublish' product.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="product-btn btn-warning">Снять с публикации</button>
+        </form>
+    {% endif %}
+</div>
