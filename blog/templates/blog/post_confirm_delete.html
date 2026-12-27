@@ -1,0 +1,15 @@
+{% extends 'catalog/home.html' %}
+{% block title %}Удаление записи{% endblock %}
+{% block content %}
+<div class="form-container">
+    <h1>Удалить запись?</h1>
+    <p>Вы уверены, что хотите удалить «<strong>{{object.title}}</strong>»? Это действие необратимо.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="product-btn btn-danger">Удалить</button>
+            <a href="{% url 'blog:post_detail' object.pk %}" class="back-link">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

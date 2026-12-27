@@ -1,0 +1,81 @@
+{% extends 'catalog/home.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="product-detail text-center">
+    <div class="product-detail-image">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <img src="https://via.placeholder.com/150x150?text=Нет+фото" alt="Нет изображения">
+        {% endif %}
+    </div>
+
+    <div class="product-detail-info">
+        <span class="product-category">{{ product.category.name }}</span>
+        <h1 class="product-detail-name">{{ product.name }}</h1>
+
+        <p class="product-detail-description">{{ product.description }}</p>
+
+        <div class="product-detail-meta">
+            <p><strong>Категория:</strong> {{ product.category.name }}</p>
+            <p><strong>Дата создания:</strong> {{ product.created_at|date:"d.m.Y H:i" }}</p>
+            <p><strong>Дата последнего изменения:</strong> {{ product.updated_at|date:"d.m.Y H:i" }}</p>
+        </div>
+
+        <div class="product-detail-footer">
+            <div class="product-price">{{ product.price|floatformat:0 }} <small>₽</small></div>
+            <div class="product-actions">
+        <a href="{% url 'catalog:product_update' product.pk %}" class="product-btn">Редактировать</a>
+        <a href="{% url 'catalog:product_delete' product.pk %}" class="product-btn btn-danger">Удалить</a>
+    </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'catalog:product_list' %}" class="back-link">← Назад к каталогу</a>
+
+<script>
+    function addToCart(id) {
+        alert('Товар «{{ product.name }}» добавлен в корзину');
+    }
+</script>
+{% endblock %}
+
+{% if user.is_authenticated %}
+    <div class="product-actions">
+        {% if perms.catalog.can_unpublish_product and product.is_published %}
+            <form method="post" action="{% url 'catalog:product_unpublish' product.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="product-btn btn-warning">Снять с публикации</button>
+            </form>
+        {% endif %}
+
+        {% if perms.catalog.delete_product %}
+            <a href="{% url 'catalog:product_delete' product.pk %}" class="product-btn btn-danger">Удалить</a>
+        {% endif %}
+
+        <a href="{% url 'catalog:product_update' product.pk %}" class="product-btn">Редактировать</a>
+    </div>
+{% endif %}
+
+<div class="product-actions">
+    {# Редактировать — только владелец #}
+    {% if user.is_authenticated and product.owner == user %}
+        <a href="{% url 'catalog:product_update' product.pk %}" class="product-btn">Редактировать</a>
+    {% endif %}
+
+    {# Удалить — владелец ИЛИ модератор (право delete_product) #}
+    {% if user.is_authenticated and product.owner == user or perms.catalog.delete_product %}
+        <a href="{% url 'catalog:product_delete' product.pk %}" class="product-btn btn-danger">Удалить</a>
+    {% endif %}
+
+    {# Снять с публикации — только модератор #}
+    {% if perms.catalog.can_unpublish_product and product.is_published %}
+        <form method="post" action="{% url 'catalog:product_unpublish' product.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="product-btn btn-warning">Снять с публикации</button>
+        </form>
+    {% endif %}
+</div>

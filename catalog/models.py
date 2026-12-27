@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 class Category(models.Model):
     name = models.CharField(
@@ -54,6 +55,18 @@ class Product(models.Model):
         auto_now=True,
         verbose_name='Дата последнего изменения',
     )
+    is_published = models.BooleanField(
+        default=False,
+        verbose_name='Опубликован',
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='products',
+        verbose_name='Владелец',
+        null=True,
+        blank=True,
+    )
 
     def __str__(self):
         return f'{self.name} ({self.price} руб.)'
@@ -62,5 +75,9 @@ class Product(models.Model):
         verbose_name = 'Товар'
         verbose_name_plural = 'Товары'
         ordering = ['name','price']
+        permissions = [
+            ('can_unpublish_product', 'Может отменять публикацию продукта'),
+        ]
+
 
 
