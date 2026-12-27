@@ -1,0 +1,39 @@
+{% extends 'catalog/home.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="catalog">
+    <div class="catalog-header">
+        <h1 class="catalog-title">{{ category.name }}</h1>
+        <span class="catalog-count">{{ products|length }} товаров</span>
+    </div>
+
+    <div class="products-grid">
+        {% for product in products %}
+            <article class="product-card">
+                <a href="{% url 'catalog:product_detail' product.pk %}" class="product-card-link">
+                    <div class="product-image">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <img src="https://via.placeholder.com/400x300?text=Нет+фото" alt="Нет изображения">
+                        {% endif %}
+                    </div>
+                    <div class="product-body">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <p class="product-description">{{ product.description|truncatechars:100 }}</p>
+                    </div>
+                </a>
+                <div class="product-body">
+                    <div class="product-footer">
+                        <div class="product-price">{{ product.price|floatformat:0 }} <small>₽</small></div>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">В этой категории пока нет товаров.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

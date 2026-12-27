@@ -18,7 +18,7 @@ class Command(BaseCommand):
             Category.objects.all().delete()
             self.stdout.write(self.style.WARNING('Все продукты и категории удалены.'))
 
-        # --- Категории ---
+
         categories_data = [
             ('Смартфоны', 'Мобильные телефоны'),
             ('Ноутбуки', 'Портативные компьютеры'),
@@ -34,7 +34,7 @@ class Command(BaseCommand):
             if created:
                 self.stdout.write(f'  + категория: {id.name}')
 
-        # --- Продукты ---
+
         products_data = [
             ('iPhone 15', 'Смартфон Apple 128GB', 'Смартфоны', '79999.00'),
             ('Samsung Galaxy S24', 'Смартфон Samsung 256GB', 'Смартфоны', '69999.00'),

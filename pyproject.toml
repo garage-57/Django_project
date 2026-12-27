@@ -13,6 +13,8 @@ psycopg2-binary = "^2.9.13"
 pillow = "^13.0.0"
 ipython = "^9.19.1"
 django-mailersend-backend = "^0.1.1"
+redis = "^8.2.1"
+django-redis = "^7.0.0"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"

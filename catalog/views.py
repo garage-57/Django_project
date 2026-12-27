@@ -13,6 +13,10 @@ from django.urls import reverse
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from .models import Product
 from catalog.mixins import OwnerRequiredMixin, OwnerOrModeratorMixin
+from django.views.decorators.cache import cache_page
+from django.utils.decorators import method_decorator
+from .services import get_products_by_category
+from django.core.cache import cache
 
 def home(request):
     return render(request, 'catalog/home.html')
@@ -24,6 +28,7 @@ def contacts(request):
         return HttpResponse(f"Спасибо, {name}: Cooбщение получeно.")
     return render(request, 'catalog/contacts.html')
 
+@method_decorator(cache_page(60 * 15), name='dispatch')
 class ProductListView(ListView):
     model = Product
     template_name = 'catalog/product_list.html'
@@ -31,18 +36,28 @@ class ProductListView(ListView):
     paginate_by = 9
 
     def get_queryset(self):
-        qs = Product.objects.select_related('category')
-        if self.request.user.has_perm('catalog.can_unpublish_product'):
-            return qs
-        return qs.filter(is_published=True)
+        cache_key = 'product_list_all'
+        products = cache.get(cache_key)
 
-def get_context_data(self, **kwargs):
+        if products is None:
+            products = list(
+                Product.objects
+                .filter(is_published=True)
+                .select_related('category')
+                .order_by('-created_at')
+            )
+            cache.set(cache_key, products, 60 * 10)  # 10 минут
+
+        return products
+
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['categories'] = Category.objects.all()
         context['total_products'] = Product.objects.count()
         return context
 
 
+@method_decorator(cache_page(60 * 15), name='dispatch')
 class ProductDetailView(DetailView):
     model = Product
     template_name = 'catalog/product_detail.html'
@@ -89,6 +104,15 @@ class ProductUnpublishView(LoginRequiredMixin, PermissionRequiredMixin, View):
         product.save(update_fields=['is_published'])
         return redirect('catalog:product_detail', pk=product.pk)
 
+
+class CategoryProductsView(View):
+    def get(self, request, category_slug):
+        category = get_object_or_404(Category, slug=category_slug)
+        products = get_products_by_category(category_slug)
+        return render(request, 'catalog/category_products.html', {
+            'category': category,
+            'products': products,
+        })
 
 
 
